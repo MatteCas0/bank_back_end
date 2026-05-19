@@ -9,12 +9,26 @@ require __DIR__ . '/controllers/BankController.php';
 
 $app = AppFactory::create();
 
-$app->get('/{id}/movimenti', "BankController:movimenti");
+$app->get('/accounts/{id}/movimenti', "BankController:movimenti");
 
-$app->get('/{idA}/movimenti/{idM}', "BankController:transazione");
+$app->get('/accounts/{idA}/movimenti/{idM}', "BankController:transazione");
 
-$app->get('/{id}/saldo', "BankController:saldo");
+$app->get('/accounts/{id}/saldo', "BankController:saldo");
+
+$app->get('/accounts/{id}', "BankController:account");
+
+$app->get('/accounts/{id}/saldo/fiat/{currency}', "BankController:fiat");
+
+$app->get('/accounts/{id}/saldo/crypto', "BankController:crypto");
 
 $app->get('/bank', "BankController:index");
+
+
+$app->post('/accounts/{id}/deposit', "BankController:deposit");
+
+$app->post('/accounts/{id}/withdrawal', "BankController:withdrawal");
+
+$app->post('/accounts/new', "BankController:newAccount");
+
 
 $app->run();
