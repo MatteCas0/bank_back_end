@@ -5,7 +5,7 @@ use Psr\Http\Message\ServerRequestInterface as Request;
 class BankController
 {
   private function getSaldo($id){
-    $mysqli_connection = new MySQLi('my_mariadb', 'root', 'ciccio', 'bank');
+    $mysqli_connection = Database::instance();
     $stmt = $mysqli_connection->prepare("SELECT SUM(t.amount) a, t.type FROM transactions t WHERE t.account_id = ? AND t.type = 'deposit' UNION SELECT SUM(tr.amount) am, tr.type FROM transactions tr WHERE tr.account_id = ? AND tr.type = 'withdrawal';");
     $stmt->bind_param("ii", $id, $id);
     $stmt->execute();
@@ -17,8 +17,8 @@ class BankController
 
   /*-----------------------------------------------  GET  ----------------------------------------------------*/
 
-  public function index(Request $request, Response $response, $args){
-    $mysqli_connection = new MySQLi('my_mariadb', 'root', 'ciccio', 'bank');
+  public function accounts(Request $request, Response $response, $args){
+    $mysqli_connection = Database::instance();
     $result = $mysqli_connection->query("SELECT * FROM accounts");
     $results = $result->fetch_all(MYSQLI_ASSOC);
 
@@ -29,7 +29,21 @@ class BankController
   public function movimenti(Request $request, Response $response, $args){
     $id = $args['id'];
     
-    $mysqli_connection = new MySQLi('my_mariadb', 'root', 'ciccio', 'bank');
+    $mysqli_connection = Database::instance();
+    $stmt = $mysqli_connection->prepare("SELECT * FROM transactions t WHERE t.account_id = ?");
+    $stmt->bind_param("i", $id);
+    $stmt->execute();
+    $result = $stmt->get_result();
+    $results = $result->fetch_all(MYSQLI_ASSOC);
+
+    $response->getBody()->write(json_encode($results));
+    return $response->withHeader("Content-type", "application/json")->withStatus(200);
+  }
+
+  public function movimenti_homepage(Request $request, Response $response, $args){
+    $id = $args['id'];
+    
+    $mysqli_connection = Database::instance();
     $stmt = $mysqli_connection->prepare("SELECT * FROM transactions t WHERE t.account_id = ?");
     $stmt->bind_param("i", $id);
     $stmt->execute();
@@ -44,7 +58,7 @@ class BankController
     $idA = $args['idA'];
     $idM = $args['idM'];
 
-    $mysqli_connection = new MySQLi('my_mariadb', 'root', 'ciccio', 'bank');
+    $mysqli_connection = Database::instance();
     $stmt = $mysqli_connection->prepare("SELECT * FROM transactions t WHERE t.account_id = ? AND t.id = ?");
     $stmt->bind_param("ii", $idA, $idM);
     $stmt->execute();
@@ -66,7 +80,7 @@ class BankController
   public function account(Request $request, Response $response, $args){
     $id = $args['id'];
 
-    $mysqli_connection = new MySQLi('my_mariadb', 'root', 'ciccio', 'bank');
+    $mysqli_connection = Database::instance();
     $stmt = $mysqli_connection->prepare("SELECT * FROM accounts a WHERE a.id = ?");
     $stmt->bind_param("i", $id);
     $stmt->execute();
@@ -81,7 +95,7 @@ class BankController
     $id = $args['id'];
     $currencyB = $args['currency'];
 
-    $mysqli_connection = new MySQLi('my_mariadb', 'root', 'ciccio', 'bank');
+    $mysqli_connection = Database::instance();
     $stmt = $mysqli_connection->prepare("SELECT a.currency FROM accounts a WHERE a.id = ?");
     $stmt->bind_param("i", $id);
     $stmt->execute();
@@ -128,7 +142,7 @@ class BankController
     $amount = $params["amount"];
     $description = $params["description"];
 
-    $mysqli_connection = new MySQLi('my_mariadb', 'root', 'ciccio', 'bank');
+    $mysqli_connection = Database::instance();
     $stmt = $mysqli_connection->prepare("INSERT INTO transactions(account_id, type, amount, description) VALUES(?, 'deposit', ?, ?)");
     $stmt->bind_param("iis", $id, $amount, $description);
     $stmt->execute();
@@ -145,7 +159,7 @@ class BankController
     $amount = $params["amount"];
     $description = $params["description"];
 
-    $mysqli_connection = new MySQLi('my_mariadb', 'root', 'ciccio', 'bank');
+    $mysqli_connection = Database::instance();
     $stmt = $mysqli_connection->prepare("INSERT INTO transactions(account_id, type, amount, description) VALUES(?, 'withdrawal', ?, ?)");
     $stmt->bind_param("iis", $id, $amount, $description);
     $stmt->execute();
@@ -161,7 +175,7 @@ class BankController
     $owner_name = $params["owner_name"];
     $currency = $params["currency"];
 
-    $mysqli_connection = new MySQLi('my_mariadb', 'root', 'ciccio', 'bank');
+    $mysqli_connection = Database::instance();
     $stmt = $mysqli_connection->prepare("INSERT INTO accounts(owner_name, currency) VALUES(?, ?)");
     $stmt->bind_param("ss", $owner_name, $currency);
     $stmt->execute();
